@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kims Young Tech Cyber — Securing the Future Through Innovation</title>
+<style>
+  :root{
+    --bg: #05070d;
+    --bg-2: #080c16;
+    --panel: rgba(18,24,38,0.55);
+    --border: rgba(110,170,255,0.18);
+    --cyan: #4ddbff;
+    --blue: #5b8cff;
+    --purple: #b06bff;
+    --text: #d9e3f0;
+    --text-dim: #8694ab;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  @font-face{
+    font-family:'Spectral';
+    src: local('Georgia');
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  ::selection{background:var(--cyan); color:#020308;}
+
+  a{color:inherit; text-decoration:none;}
+
+  /* ---------- Background grid + particles ---------- */
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(77,219,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,219,255,0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+  }
+  .bg-glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 15% 10%, rgba(176,107,255,0.14), transparent 60%),
+      radial-gradient(700px 500px at 85% 15%, rgba(77,219,255,0.12), transparent 60%),
+      radial-gradient(900px 600px at 50% 100%, rgba(91,140,255,0.10), transparent 60%);
+  }
+  #particles{position:fixed; inset:0; z-index:0; pointer-events:none;}
+
+  /* ---------- Loading screen ---------- */
+  #loader{
+    position:fixed; inset:0; z-index:9999; background:#03040a;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:var(--mono); color:var(--cyan); letter-spacing:2px;
+    transition:opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader .line{font-size:13px; opacity:0.85; margin-bottom:6px; min-height:18px;}
+  #loader .bar-track{width:280px; height:2px; background:rgba(77,219,255,0.15); margin-top:18px; overflow:hidden;}
+  #loader .bar-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--purple)); box-shadow:0 0 12px var(--cyan);}
+  #loader.hidden{opacity:0; visibility:hidden;}
+
+  /* ---------- Nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5%;
+    background:rgba(5,7,13,0.55);
+    backdrop-filter: blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:16px; letter-spacing:1px;}
+  .logo-mark{
+    width:30px; height:30px; border-radius:7px;
+    background:linear-gradient(135deg,var(--cyan),var(--purple));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#03040a; font-size:14px;
+    box-shadow:0 0 18px rgba(77,219,255,0.5);
+  }
+  .logo b{color:#fff; font-weight:600;}
+  .logo span{color:var(--text-dim); font-weight:400;}
+
+  nav ul{display:flex; gap:34px; list-style:none;}
+  nav a{font-size:13.5px; color:var(--text-dim); letter-spacing:0.3px; transition:color .25s;}
+  nav a:hover{color:var(--cyan);}
+  .nav-cta{
+    border:1px solid var(--cyan); padding:9px 18px; border-radius:6px;
+    font-size:13px; color:var(--cyan); font-family:var(--mono);
+    transition:all .25s;
+  }
+  .nav-cta:hover{background:var(--cyan); color:#03040a; box-shadow:0 0 20px rgba(77,219,255,0.5);}
+  .nav-toggle{display:none;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; z-index:1;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:140px 6% 80px;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:3px; color:var(--cyan);
+    border:1px solid var(--border); padding:7px 16px; border-radius:30px; margin-bottom:28px;
+    background:rgba(77,219,255,0.05);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:#4dffb4; box-shadow:0 0 8px #4dffb4; animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  .hero h1{
+    font-size:clamp(36px, 6.2vw, 78px); font-weight:700; line-height:1.05;
+    letter-spacing:-1.5px; max-width:1100px;
+    background:linear-gradient(180deg, #fff 30%, #b9cbe8 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(90deg,var(--cyan),var(--purple));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{
+    margin-top:24px; max-width:640px; font-size:17px; line-height:1.65; color:var(--text-dim);
+  }
+  .hero-ctas{display:flex; gap:16px; margin-top:40px; flex-wrap:wrap; justify-content:center;}
+  .btn{
+    padding:14px 30px; border-radius:7px; font-size:14.5px; font-weight:600; letter-spacing:0.3px;
+    cursor:pointer; border:none; transition:all .25s;
+  }
+  .btn-primary{
+    background:linear-gradient(90deg,var(--cyan),var(--blue));
+    color:#03040a; box-shadow:0 0 30px rgba(77,219,255,0.35);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 6px 36px rgba(77,219,255,0.55);}
+  .btn-ghost{
+    background:transparent; border:1px solid var(--border); color:var(--text);
+  }
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan);}
+
+  /* live stats strip */
+  .stats-strip{
+    margin-top:80px; display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+    max-width:900px; width:100%;
+    backdrop-filter: blur(10px);
+  }
+  .stat{background:var(--panel); padding:22px 10px; text-align:center;}
+  .stat .num{font-family:var(--mono); font-size:26px; font-weight:700; color:var(--cyan); text-shadow:0 0 18px rgba(77,219,255,0.4);}
+  .stat .lbl{font-size:11.5px; color:var(--text-dim); margin-top:6px; letter-spacing:0.5px;}
+
+  /* ---------- Section shared ---------- */
+  section{position:relative; z-index:1; padding:120px 6%;}
+  .section-head{max-width:680px; margin:0 auto 60px;}
+  .section-head.left{margin:0 0 60px;}
+  .tag{font-family:var(--mono); font-size:12px; letter-spacing:3px; color:var(--purple); margin-bottom:14px; display:block;}
+  .section-head h2{font-size:clamp(28px,4vw,44px); font-weight:700; letter-spacing:-0.8px; color:#fff;}
+  .section-head p{margin-top:16px; color:var(--text-dim); font-size:15.5px; line-height:1.7;}
+  .center{text-align:center; margin-left:auto; margin-right:auto;}
+
+  /* ---------- About ---------- */
+  .about{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; max-width:1180px; margin:0 auto;}
+  .about-visual{
+    position:relative; aspect-ratio:1/1; border-radius:16px;
+    background:linear-gradient(145deg, rgba(77,219,255,0.07), rgba(176,107,255,0.07));
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .about-visual canvas{position:absolute; inset:0;}
+  .about-visual .core{
+    width:120px; height:120px; border-radius:50%;
+    border:1px solid rgba(77,219,255,0.4);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); color:var(--cyan); font-size:11px; letter-spacing:1px;
+    box-shadow:0 0 60px rgba(77,219,255,0.25), inset 0 0 30px rgba(77,219,255,0.15);
+    animation:spin 18s linear infinite; z-index:2;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .about-text p{color:var(--text-dim); font-size:15.5px; line-height:1.8; margin-bottom:18px;}
+  .about-text strong{color:#fff;}
+  .pillars{display:flex; gap:28px; margin-top:30px; flex-wrap:wrap;}
+  .pillar{font-family:var(--mono); font-size:12px; color:var(--cyan); border-left:2px solid var(--cyan); padding-left:10px;}
+  .pillar span{display:block; color:var(--text-dim); font-family:-apple-system,sans-serif; font-size:12.5px; margin-top:3px;}
+
+  /* ---------- Services ---------- */
+  .svc-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; max-width:1200px; margin:0 auto;}
+  .svc-card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:30px 24px;
+    backdrop-filter:blur(10px); transition:all .3s; position:relative; overflow:hidden;
+  }
+  .svc-card::before{
+    content:''; position:absolute; inset:0; opacity:0;
+    background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(77,219,255,0.12), transparent 60%);
+    transition:opacity .3s; pointer-events:none;
+  }
+  .svc-card:hover::before{opacity:1;}
+  .svc-card:hover{transform:translateY(-4px); border-color:rgba(77,219,255,0.4); box-shadow:0 10px 40px rgba(77,219,255,0.1);}
+  .svc-icon{
+    width:42px; height:42px; border-radius:10px; margin-bottom:18px;
+    background:linear-gradient(135deg, rgba(77,219,255,0.18), rgba(176,107,255,0.18));
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-size:19px;
+  }
+  .svc-card h3{font-size:16.5px; color:#fff; margin-bottom:10px; font-weight:600;}
+  .svc-card p{font-size:13.8px; color:var(--text-dim); line-height:1.6;}
+
+  /* ---------- Features ---------- */
+  .feat-wrap{max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:16px;}
+  .feat{
+    border:1px solid var(--border); border-radius:12px; padding:24px 18px; text-align:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .feat .ico{font-size:22px; margin-bottom:12px;}
+  .feat h4{font-size:14px; color:#fff; margin-bottom:6px;}
+  .feat p{font-size:12.3px; color:var(--text-dim); line-height:1.5;}
+
+  /* ---------- Portfolio ---------- */
+  .port-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:20px; max-width:1200px; margin:0 auto;}
+  .port-card{
+    border-radius:14px; border:1px solid var(--border); overflow:hidden; position:relative;
+    aspect-ratio:16/10; background:var(--bg-2);
+  }
+  .port-card .screen{
+    position:absolute; inset:0; padding:20px; font-family:var(--mono); font-size:11px; color:var(--cyan);
+    background:
+      linear-gradient(rgba(77,219,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,219,255,0.05) 1px, transparent 1px);
+    background-size:20px 20px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .port-card .glow-bar{height:3px; width:60%; background:linear-gradient(90deg,var(--cyan),var(--purple)); margin-bottom:14px; box-shadow:0 0 14px var(--cyan);}
+  .port-overlay{
+    position:absolute; inset:0; padding:24px; display:flex; flex-direction:column; justify-content:flex-end;
+    background:linear-gradient(180deg, transparent 40%, rgba(3,4,10,0.92) 100%);
+  }
+  .port-overlay h3{color:#fff; font-size:18px; margin-bottom:6px;}
+  .port-overlay p{color:var(--text-dim); font-size:13px;}
+  .port-overlay .pill{
+    display:inline-block; font-family:var(--mono); font-size:10.5px; color:var(--purple);
+    border:1px solid rgba(176,107,255,0.4); padding:3px 10px; border-radius:20px; margin-bottom:10px; width:fit-content;
+  }
+
+  /* ---------- Testimonials ---------- */
+  .testi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:1200px; margin:0 auto;}
+  .testi{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:28px;
+  }
+  .testi .stars{color:var(--cyan); font-size:13px; margin-bottom:16px; letter-spacing:2px;}
+  .testi p{font-size:14.5px; color:var(--text); line-height:1.7; margin-bottom:20px;}
+  .testi-person{display:flex; align-items:center; gap:12px;}
+  .avatar{
+    width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--cyan),var(--purple));
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#03040a;
+  }
+  .testi-person .name{font-size:13.5px; color:#fff; font-weight:600;}
+  .testi-person .role{font-size:12px; color:var(--text-dim);}
+
+  /* ---------- Login portal preview ---------- */
+  .portal{max-width:440px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:36px; backdrop-filter:blur(14px); box-shadow:0 0 60px rgba(77,219,255,0.08);}
+  .portal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;}
+  .portal-head span{font-family:var(--mono); font-size:11.5px; color:#4dffb4; display:flex; align-items:center; gap:6px;}
+  .portal-head span::before{content:''; width:6px; height:6px; border-radius:50%; background:#4dffb4; box-shadow:0 0 8px #4dffb4;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:11.5px; color:var(--text-dim); margin-bottom:7px; font-family:var(--mono);}
+  .field input{
+    width:100%; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:7px; color:var(--text); font-size:13.5px; outline:none; transition:border-color .25s;
+  }
+  .field input:focus{border-color:var(--cyan);}
+  .portal-btn{
+    width:100%; padding:13px; border-radius:7px; border:none; margin-top:8px;
+    background:linear-gradient(90deg,var(--cyan),var(--purple)); color:#03040a; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+  .portal-foot{margin-top:18px; text-align:center; font-size:12px; color:var(--text-dim);}
+  .portal-foot a{color:var(--cyan);}
+
+  /* ---------- Contact ---------- */
+  .contact-wrap{display:grid; grid-template-columns:1fr 1fr; gap:50px; max-width:1100px; margin:0 auto;}
+  .contact-info .item{display:flex; gap:14px; margin-bottom:22px;}
+  .contact-info .ico{
+    width:38px; height:38px; border-radius:9px; background:rgba(77,219,255,0.08); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+  }
+  .contact-info h4{font-size:14px; color:#fff; margin-bottom:3px;}
+  .contact-info p{font-size:13.5px; color:var(--text-dim);}
+  .social-row{display:flex; gap:12px; margin-top:30px;}
+  .social-row a{
+    width:38px; height:38px; border-radius:9px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:var(--text-dim); transition:all .25s;
+  }
+  .social-row a:hover{color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 16px rgba(77,219,255,0.3);}
+  .map-box{
+    margin-top:26px; border-radius:12px; border:1px solid var(--border); height:140px;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(77,219,255,0.15), transparent 50%),
+      linear-gradient(rgba(77,219,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,219,255,0.04) 1px, transparent 1px);
+    background-size:auto, 16px 16px, 16px 16px;
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:11px; color:var(--text-dim);
+  }
+  .contact-form{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:32px;}
+  .contact-form .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .contact-form textarea{
+    width:100%; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:7px; color:var(--text); font-size:13.5px; outline:none; resize:vertical; min-height:110px; font-family:inherit;
+  }
+  .contact-form textarea:focus{border-color:var(--cyan);}
+
+  /* ---------- Footer ---------- */
+  footer{position:relative; z-index:1; border-top:1px solid var(--border); padding:60px 6% 30px;}
+  .foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; max-width:1200px; margin:0 auto 40px;}
+  .foot-col h5{font-size:12.5px; color:#fff; margin-bottom:16px; letter-spacing:0.5px;}
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:10px;}
+  .foot-col a{font-size:13.5px; color:var(--text-dim); transition:color .2s;}
+  .foot-col a:hover{color:var(--cyan);}
+  .foot-brand p{font-size:13px; color:var(--text-dim); margin-top:12px; max-width:280px; line-height:1.6;}
+  .foot-bottom{
+    max-width:1200px; margin:0 auto; padding-top:24px; border-top:1px solid var(--border);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:12px; color:var(--text-dim); font-family:var(--mono);
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    nav ul{display:none;}
+    .nav-cta{display:none;}
+    .stats-strip{grid-template-columns:repeat(2,1fr);}
+    .about{grid-template-columns:1fr;}
+    .svc-grid{grid-template-columns:repeat(2,1fr);}
+    .feat-wrap{grid-template-columns:repeat(2,1fr);}
+    .port-grid{grid-template-columns:1fr;}
+    .testi-grid{grid-template-columns:1fr;}
+    .contact-wrap{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:560px){
+    .stats-strip{grid-template-columns:repeat(2,1fr);}
+    .svc-grid{grid-template-columns:1fr;}
+    .feat-wrap{grid-template-columns:1fr 1fr;}
+    .contact-form .row2{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="line" id="loaderLine">&gt; initializing secure connection...</div>
+  <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+</div>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<canvas id="particles"></canvas>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">KY</div>
+    <div><b>Kims Young</b> <span>Tech Cyber</span></div>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <a href="#contact" class="nav-cta">Get Started</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow"><span class="dot"></span> ALL SYSTEMS SECURE — THREAT LEVEL: LOW</div>
+  <h1>Securing the Future<br>Through <span class="accent">Innovation</span></h1>
+  <p>Kims Young Tech Cyber defends networks, hardens infrastructure, and builds resilient digital systems for organizations that can't afford to be breached — combining ethical hacking, AI threat detection, and enterprise-grade IT consultancy under one roof.</p>
+  <div class="hero-ctas">
+    <a href="#contact" class="btn btn-primary">Get Started</a>
+    <a href="#services" class="btn btn-ghost">Our Services</a>
+  </div>
+
+  <div class="stats-strip reveal">
+    <div class="stat"><div class="num" data-count="247">0</div><div class="lbl">Threats Blocked Today</div></div>
+    <div class="stat"><div class="num" data-count="99" data-suffix=".98%">0</div><div class="lbl">Uptime Guarantee</div></div>
+    <div class="stat"><div class="num" data-count="180">0</div><div class="lbl">Enterprise Clients</div></div>
+    <div class="stat"><div class="num" data-count="24" data-suffix="/7">0</div><div class="lbl">Active Monitoring</div></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about">
+    <div class="about-visual reveal">
+      <canvas id="aboutCanvas"></canvas>
+      <div class="core">SECURE<br>CORE</div>
+    </div>
+    <div class="about-text reveal">
+      <span class="tag">// ABOUT US</span>
+      <h2 style="font-size:clamp(26px,3.5vw,38px); font-weight:700; color:#fff; letter-spacing:-0.5px; margin-bottom:20px;">A cyber security company built for systems that can't go down</h2>
+      <p><strong>Kims Young Tech Cyber</strong> is a cutting-edge cybersecurity and technology solutions company helping enterprises, governments, and growing businesses stay ahead of evolving digital threats.</p>
+      <p>We pair deep technical expertise with a relentless focus on trust — every engagement is built around protecting what matters most: your data, your infrastructure, and your reputation.</p>
+      <div class="pillars">
+        <div class="pillar">INNOVATION<span>Always one step ahead of attackers</span></div>
+        <div class="pillar">TRUST<span>Transparent, accountable security</span></div>
+        <div class="pillar">PROTECTION<span>Defense-in-depth, by default</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="section-head center reveal">
+    <span class="tag">// WHAT WE DO</span>
+    <h2>Full-Spectrum Cyber Defense</h2>
+    <p>From offensive security testing to enterprise cloud architecture — everything your organization needs to operate safely in a hostile digital world.</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card reveal"><div class="svc-icon">🛡️</div><h3>Cybersecurity Solutions</h3><p>End-to-end protection strategies tailored to your threat landscape and compliance needs.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">⚡</div><h3>Ethical Hacking</h3><p>Real-world penetration testing that finds the holes before attackers do.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">🌐</div><h3>Network Security</h3><p>Hardened perimeters, segmented architecture, and continuous traffic analysis.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">💻</div><h3>Web Development</h3><p>Secure-by-design web applications built to resist exploitation from day one.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">☁️</div><h3>Cloud Security</h3><p>Locked-down cloud environments across AWS, Azure, and GCP deployments.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">📋</div><h3>IT Consultancy</h3><p>Strategic guidance to align your technology stack with security best practice.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">🔍</div><h3>Digital Forensics</h3><p>Incident investigation and evidence recovery when something does go wrong.</p></div>
+    <div class="svc-card reveal"><div class="svc-icon">🤖</div><h3>AI Threat Intelligence</h3><p>Machine-learning models trained to spot anomalies before they become incidents.</p></div>
+  </div>
+</section>
+
+<section id="features" style="background:linear-gradient(180deg, transparent, rgba(77,219,255,0.03), transparent);">
+  <div class="section-head center reveal">
+    <span class="tag">// WHY KIMS YOUNG</span>
+    <h2>Built for organizations that can't afford downtime</h2>
+  </div>
+  <div class="feat-wrap">
+    <div class="feat reveal"><div class="ico">🕐</div><h4>24/7 Monitoring</h4><p>Round-the-clock SOC coverage watching every endpoint.</p></div>
+    <div class="feat reveal"><div class="ico">🧠</div><h4>AI Threat Detection</h4><p>Behavioral models that catch what signatures miss.</p></div>
+    <div class="feat reveal"><div class="ico">🔐</div><h4>Secure Cloud Systems</h4><p>Zero-trust architecture across every environment.</p></div>
+    <div class="feat reveal"><div class="ico">🚀</div><h4>Fast Technical Support</h4><p>Real engineers, minutes away, not ticket queues.</p></div>
+    <div class="feat reveal"><div class="ico">🏢</div><h4>Enterprise Protection</h4><p>Scales from startups to multinational infrastructure.</p></div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="section-head center reveal">
+    <span class="tag">// SELECTED WORK</span>
+    <h2>Systems we've built and protected</h2>
+  </div>
+  <div class="port-grid">
+    <div class="port-card reveal">
+      <div class="screen"><div class="glow-bar"></div>&gt; threat_map.render()<br>&gt; nodes_active: 14,302<br>&gt; status: nominal</div>
+      <div class="port-overlay"><span class="pill">DASHBOARD</span><h3>Cybersecurity Analytics Dashboard</h3><p>Real-time threat visualization for a financial services client.</p></div>
+    </div>
+    <div class="port-card reveal">
+      <div class="screen"><div class="glow-bar"></div>&gt; topology.scan()<br>&gt; segments: 28<br>&gt; latency: 4ms</div>
+      <div class="port-overlay"><span class="pill">NETWORK</span><h3>Enterprise Network Architecture</h3><p>Segmented zero-trust network for a 1,200-employee firm.</p></div>
+    </div>
+    <div class="port-card reveal">
+      <div class="screen"><div class="glow-bar"></div>&gt; build.deploy()<br>&gt; ssl: enforced<br>&gt; uptime: 99.98%</div>
+      <div class="port-overlay"><span class="pill">WEB APP</span><h3>Secure Client Portal Platform</h3><p>Modern web application with hardened authentication flows.</p></div>
+    </div>
+    <div class="port-card reveal">
+      <div class="screen"><div class="glow-bar"></div>&gt; anomaly.detect()<br>&gt; flagged: 3<br>&gt; resolved: 3</div>
+      <div class="port-overlay"><span class="pill">ANALYTICS</span><h3>Security Analytics Pipeline</h3><p>AI-driven anomaly detection across distributed logs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:linear-gradient(180deg, transparent, rgba(176,107,255,0.04), transparent);">
+  <div class="section-head center reveal">
+    <span class="tag">// CLIENT TRUST</span>
+    <h2>Trusted by teams who can't take chances</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi reveal">
+      <div class="stars">★★★★★</div>
+      <p>"Kims Young Tech Cyber caught a vulnerability in our payment flow that three previous audits missed. Their response time alone justified the contract."</p>
+      <div class="testi-person"><div class="avatar">RM</div><div><div class="name">Rachel Moyo</div><div class="role">CTO, Fintech Platform</div></div></div>
+    </div>
+    <div class="testi reveal">
+      <div class="stars">★★★★★</div>
+      <p>"The migration to their managed cloud security model cut our incident response time from hours to minutes. Genuinely transformative."</p>
+      <div class="testi-person"><div class="avatar">DK</div><div><div class="name">David Kariuki</div><div class="role">Head of IT, Logistics Group</div></div></div>
+    </div>
+    <div class="testi reveal">
+      <div class="stars">★★★★★</div>
+      <p>"Professional, fast, and transparent throughout the entire penetration test. The final report was the clearest we've ever received."</p>
+      <div class="testi-person"><div class="avatar">SA</div><div><div class="name">Sarah Achieng</div><div class="role">Security Lead, Healthcare Network</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:80px; padding-bottom:80px;">
+  <div class="section-head center reveal">
+    <span class="tag">// ACCESS PORTAL</span>
+    <h2>Client login, fully encrypted</h2>
+  </div>
+  <div class="portal reveal">
+    <div class="portal-head">
+      <b style="color:#fff; font-size:14px;">Secure Login</b>
+      <span>TLS 1.3 ACTIVE</span>
+    </div>
+    <div class="field"><label>EMAIL ADDRESS</label><input type="email" placeholder="you@company.com"></div>
+    <div class="field"><label>PASSWORD</label><input type="password" placeholder="••••••••••••"></div>
+    <button class="portal-btn">Authenticate →</button>
+    <div class="portal-foot">Protected by adaptive MFA · <a href="#contact">Request access</a></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-head left reveal">
+    <span class="tag">// GET IN TOUCH</span>
+    <h2>Let's secure what matters</h2>
+    <p>Tell us about your environment and we'll get back to you within one business day.</p>
+  </div>
+  <div class="contact-wrap">
+    <div class="contact-info reveal">
+      <div class="item"><div class="ico">✉️</div><div><h4>Email</h4><p>contact@kimsyoungtechcyber.com</p></div></div>
+      <div class="item"><div class="ico">📞</div><div><h4>Phone</h4><p>+254 700 000 000</p></div></div>
+      <div class="item"><div class="ico">📍</div><div><h4>Headquarters</h4><p>Nairobi, Kenya — Remote-first team</p></div></div>
+      <div class="social-row">
+        <a href="#" aria-label="LinkedIn">in</a>
+        <a href="#" aria-label="X / Twitter">𝕏</a>
+        <a href="#" aria-label="GitHub">gh</a>
+      </div>
+      <div class="map-box">[ ENCRYPTED LOCATION MAP ]</div>
+    </div>
+    <form class="contact-form reveal" onsubmit="event.preventDefault(); this.querySelector('.portal-btn,.submit-btn').textContent='Message sent ✓';">
+      <div class="row2">
+        <div class="field"><label>NAME</label><input type="text" placeholder="Jane Doe" required></div>
+        <div class="field"><label>EMAIL</label><input type="email" placeholder="jane@company.com" required></div>
+      </div>
+      <div class="field"><label>SUBJECT</label><input type="text" placeholder="Network security audit"></div>
+      <div class="field"><label>MESSAGE</label><textarea placeholder="Tell us about your project..." required></textarea></div>
+      <button class="portal-btn submit-btn" type="submit" style="margin-top:6px;">Send Message →</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-col foot-brand">
+      <div class="logo"><div class="logo-mark">KY</div><div><b>Kims Young</b> <span>Tech Cyber</span></div></div>
+      <p>Defending digital infrastructure for organizations that refuse to compromise on security.</p>
+    </div>
+    <div class="foot-col"><h5>COMPANY</h5><ul><li><a href="#about">About Us</a></li><li><a href="#work">Our Work</a></li><li><a href="#">Careers</a></li><li><a href="#contact">Contact</a></li></ul></div>
+    <div class="foot-col"><h5>SERVICES</h5><ul><li><a href="#services">Cybersecurity</a></li><li><a href="#services">Ethical Hacking</a></li><li><a href="#services">Cloud Security</a></li><li><a href="#services">IT Consultancy</a></li></ul></div>
+    <div class="foot-col"><h5>LEGAL</h5><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Security Disclosure</a></li></ul></div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 KIMS YOUNG TECH CYBER. ALL SYSTEMS SECURE.</span>
+    <span>BUILT WITH ZERO-TRUST PRINCIPLES</span>
+  </div>
+</footer>
+
+<script>
+// ---------- Loader sequence ----------
+(function(){
+  const lines = [
+    "&gt; initializing secure connection...",
+    "&gt; verifying SSL handshake...",
+    "&gt; loading threat intelligence feed...",
+    "&gt; access granted."
+  ];
+  const lineEl = document.getElementById('loaderLine');
+  const fill = document.getElementById('barFill');
+  let i = 0;
+  const interval = setInterval(()=>{
+    i++;
+    if(i < lines.length){ lineEl.innerHTML = lines[i]; }
+    fill.style.width = Math.min(100, (i+1)*25) + '%';
+    if(i >= lines.length-1){
+      clearInterval(interval);
+      setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); }, 500);
+    }
+  }, 380);
+})();
+
+// ---------- Particle field ----------
+(function(){
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w,h,particles;
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function init(){
+    resize();
+    const count = window.innerWidth < 768 ? 35 : 70;
+    particles = Array.from({length:count}, ()=>({
+      x: Math.random()*w, y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.25, vy: (Math.random()-0.5)*0.25,
+      r: Math.random()*1.6+0.4
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(77,219,255,0.5)';
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0) p.x=w; if(p.x>w) p.x=0;
+      if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    init(); draw();
+  }
+})();
+
+// ---------- About visual: rotating ring nodes ----------
+(function(){
+  const canvas = document.getElementById('aboutCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let angle = 0;
+  function resize(){
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width; canvas.height = rect.height;
+  }
+  function draw(){
+    resize();
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    const cx = w/2, cy = h/2;
+    const radii = [w*0.18, w*0.28, w*0.38];
+    radii.forEach((r, idx)=>{
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(77,219,255,' + (0.25 - idx*0.06) + ')';
+      ctx.lineWidth = 1;
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+      const nodeCount = 6 + idx*2;
+      for(let n=0; n<nodeCount; n++){
+        const a = angle*(idx%2===0?1:-1)*0.6 + (n/nodeCount)*Math.PI*2;
+        const x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r;
+        ctx.beginPath();
+        ctx.fillStyle = idx===1 ? 'rgba(176,107,255,0.8)' : 'rgba(77,219,255,0.8)';
+        ctx.arc(x,y,2,0,Math.PI*2);
+        ctx.fill();
+      }
+    });
+    angle += 0.004;
+    requestAnimationFrame(draw);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    draw();
+  } else {
+    resize();
+  }
+})();
+
+// ---------- Scroll reveal ----------
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); }
+    });
+  }, {threshold:0.15});
+  els.forEach(el=>obs.observe(el));
+})();
+
+// ---------- Animated counters ----------
+(function(){
+  const nums = document.querySelectorAll('.stat .num');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el = e.target;
+        const target = parseFloat(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        let cur = 0;
+        const step = Math.max(target/40, 1);
+        const tick = ()=>{
+          cur += step;
+          if(cur >= target){ el.textContent = target + suffix; return; }
+          el.textContent = Math.floor(cur) + suffix;
+          requestAnimationFrame(tick);
+        };
+        tick();
+        obs.unobserve(el);
+      }
+    });
+  }, {threshold:0.5});
+  nums.forEach(n=>obs.observe(n));
+})();
+
+// ---------- Service card hover glow tracking ----------
+document.querySelectorAll('.svc-card').forEach(card=>{
+  card.addEventListener('mousemove', (e)=>{
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+// ---------- Live threat counter (hero stat ticks up) ----------
+(function(){
+  const el = document.querySelector('.stat .num[data-count="247"]');
+  if(!el) return;
+  setInterval(()=>{
+    if(Math.random() > 0.6){
+      const cur = parseInt(el.textContent) || 0;
+      el.textContent = cur + 1;
+    }
+  }, 4000);
+})();
+</script>
+
+</body>
+</html>
